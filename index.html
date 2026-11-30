@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fallenleaf · Geek, Maker & Digital Nomad</title>
+    <!--SEO_HEAD-->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('leafblog-theme');
+          var theme = saved === 'dark' || saved === 'light'
+            ? saved
+            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <!--INITIAL_DATA-->
+    <script type="module" src="/src/client/main.tsx"></script>
+  </body>
+</html>
