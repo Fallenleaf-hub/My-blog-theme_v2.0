@@ -1,5 +1,8 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import {
+  ChevronDown,
+  ChevronsDownUp,
+  ChevronsUpDown,
   ExternalLink,
   Plus,
   RefreshCw,
@@ -13,6 +16,8 @@ import type { GitHubSyncCache, HomeLayoutConfig, MediaItem } from '../../../shar
 import { apiFetch } from '../../lib/api';
 import { compressImageForKv } from '../../lib/imageCompress';
 import { useToast } from '../../lib/toast';
+
+type ModuleKey = 'identity' | 'starProject' | 'gear' | 'memo' | 'pulse';
 
 interface BentoEditorPanelProps {
   initialConfig: HomeLayoutConfig;
@@ -30,9 +35,13 @@ function ModuleToggle({
   label: string;
 }) {
   return (
-    <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none shrink-0 whitespace-nowrap">
+    <label
+      onClick={(e) => e.stopPropagation()}
+      className="inline-flex items-center gap-1.5 sm:gap-2 text-xs font-medium cursor-pointer select-none shrink-0 whitespace-nowrap"
+    >
       <span style={{ color: checked ? 'var(--success)' : 'var(--muted)' }}>
-        {checked ? `${label}：显示中` : `${label}：已隐藏`}
+        <span className="sm:hidden">{checked ? '显示' : '隐藏'}</span>
+        <span className="hidden sm:inline">{checked ? `${label}：显示中` : `${label}：已隐藏`}</span>
       </span>
       <input
         type="checkbox"
@@ -41,6 +50,81 @@ function ModuleToggle({
         className="w-4 h-4 accent-[var(--accent)] cursor-pointer shrink-0"
       />
     </label>
+  );
+}
+
+function CollapsibleSection({
+  title,
+  description,
+  toggleLabel,
+  enabled,
+  onToggleEnabled,
+  expanded,
+  onToggleExpanded,
+  bodyClassName = 'space-y-4',
+  children,
+}: {
+  title: string;
+  description: string;
+  toggleLabel: string;
+  enabled: boolean;
+  onToggleEnabled: (v: boolean) => void;
+  expanded: boolean;
+  onToggleExpanded: () => void;
+  bodyClassName?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="bento-card p-5 sm:p-6">
+      <div
+        role="button"
+        tabIndex={0}
+        aria-expanded={expanded}
+        onClick={onToggleExpanded}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onToggleExpanded();
+          }
+        }}
+        className={`flex items-center justify-between gap-3 cursor-pointer select-none ${
+          expanded ? 'border-b pb-4 mb-5' : ''
+        }`}
+        style={{ borderColor: 'var(--border-soft)' }}
+      >
+        <div className="min-w-0">
+          <h3 className="text-base font-bold leading-snug">{title}</h3>
+          <p className="text-xs mt-0.5 line-clamp-1 sm:line-clamp-none" style={{ color: 'var(--muted)' }}>
+            {description}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          <ModuleToggle label={toggleLabel} checked={enabled} onChange={onToggleEnabled} />
+          <button
+            type="button"
+            aria-label={expanded ? `折叠${title}` : `展开${title}`}
+            title={expanded ? '折叠板块' : '展开板块'}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleExpanded();
+            }}
+            className="w-8 h-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            style={{
+              background: 'var(--card-bg-subtle)',
+              borderColor: 'var(--card-border)',
+              color: 'var(--fg-2)',
+            }}
+          >
+            <ChevronDown
+              className={`w-4 h-4 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
+            />
+          </button>
+        </div>
+      </div>
+
+      {expanded ? <div className={bodyClassName}>{children}</div> : null}
+    </section>
   );
 }
 
@@ -58,7 +142,30 @@ export function BentoEditorPanel({
   const [newIdentityTag, setNewIdentityTag] = useState('');
   const [newProjectTag, setNewProjectTag] = useState('');
   const [newFeature, setNewFeature] = useState('');
+  const [expanded, setExpanded] = useState<Record<ModuleKey, boolean>>({
+    identity: true,
+    starProject: false,
+    gear: false,
+    memo: false,
+    pulse: false,
+  });
   const avatarFileRef = useRef<HTMLInputElement>(null);
+
+  const toggleSection = (key: ModuleKey) => {
+    setExpanded((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const allExpanded = Object.values(expanded).every(Boolean);
+  const toggleAllSections = () => {
+    const next = !allExpanded;
+    setExpanded({
+      identity: next,
+      starProject: next,
+      gear: next,
+      memo: next,
+      pulse: next,
+    });
+  };
 
   const patch = (updater: (prev: HomeLayoutConfig) => HomeLayoutConfig) => {
     setConfig((prev) => updater(prev));
@@ -138,29 +245,44 @@ export function BentoEditorPanel({
             前台首页 5 大 Bento 卡片的所有内容与开关均在此实时管理，保存后秒级生效。
           </p>
         </div>
-        <a
-          href="/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="apple-btn-secondary px-4 py-2 text-xs inline-flex items-center gap-1.5 self-start"
-        >
-          <ExternalLink className="w-3.5 h-3.5" /> 预览前台首页
-        </a>
+        <div className="flex items-center gap-2 self-start flex-wrap">
+          <button
+            type="button"
+            onClick={toggleAllSections}
+            className="apple-btn-secondary px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            {allExpanded ? (
+              <>
+                <ChevronsDownUp className="w-3.5 h-3.5 shrink-0" /> 全部折叠
+              </>
+            ) : (
+              <>
+                <ChevronsUpDown className="w-3.5 h-3.5 shrink-0" /> 全部展开
+              </>
+            )}
+          </button>
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="apple-btn-secondary px-4 py-2 text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+          >
+            <ExternalLink className="w-3.5 h-3.5 shrink-0" /> 预览前台首页
+          </a>
+        </div>
       </div>
 
       {/* ─── Module 1: Identity ─── */}
-      <section className="bento-card p-6 space-y-5">
-        <div className="flex items-center justify-between gap-4 border-b pb-4" style={{ borderColor: 'var(--border-soft)' }}>
-          <div>
-            <h3 className="text-base font-bold">1. 关于与个人身份 (Identity Card)</h3>
-            <p className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>首页左上主卡片：头像、Slogan、状态徽章与标签池</p>
-          </div>
-          <ModuleToggle
-            label="身份卡片"
-            checked={config.modules.identity}
-            onChange={(v) => patch((p) => ({ ...p, modules: { ...p.modules, identity: v } }))}
-          />
-        </div>
+      <CollapsibleSection
+        title="1. 关于与个人身份 (Identity Card)"
+        description="首页左上主卡片：头像、Slogan、状态徽章与标签池"
+        toggleLabel="身份卡片"
+        enabled={config.modules.identity}
+        onToggleEnabled={(v) => patch((p) => ({ ...p, modules: { ...p.modules, identity: v } }))}
+        expanded={expanded.identity}
+        onToggleExpanded={() => toggleSection('identity')}
+        bodyClassName="space-y-5"
+      >
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
@@ -285,21 +407,19 @@ export function BentoEditorPanel({
             />
           </div>
         </div>
-      </section>
+      </CollapsibleSection>
 
       {/* ─── Module 2: Star Project ─── */}
-      <section className="bento-card p-6 space-y-5">
-        <div className="flex items-center justify-between gap-4 border-b pb-4" style={{ borderColor: 'var(--border-soft)' }}>
-          <div>
-            <h3 className="text-base font-bold">2. 明星代表项目 (Star Project Card)</h3>
-            <p className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>支持终端流水线可视化、详情弹窗与 GitHub Star 自动同步</p>
-          </div>
-          <ModuleToggle
-            label="项目卡片"
-            checked={config.modules.starProject}
-            onChange={(v) => patch((p) => ({ ...p, modules: { ...p.modules, starProject: v } }))}
-          />
-        </div>
+      <CollapsibleSection
+        title="2. 明星代表项目 (Star Project Card)"
+        description="支持终端流水线可视化、详情弹窗与 GitHub Star 自动同步"
+        toggleLabel="项目卡片"
+        enabled={config.modules.starProject}
+        onToggleEnabled={(v) => patch((p) => ({ ...p, modules: { ...p.modules, starProject: v } }))}
+        expanded={expanded.starProject}
+        onToggleExpanded={() => toggleSection('starProject')}
+        bodyClassName="space-y-5"
+      >
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="space-y-1.5">
@@ -638,21 +758,18 @@ export function BentoEditorPanel({
             </div>
           </div>
         </div>
-      </section>
+      </CollapsibleSection>
 
       {/* ─── Module 3: Gear ─── */}
-      <section className="bento-card p-6 space-y-4">
-        <div className="flex items-center justify-between gap-4 border-b pb-4" style={{ borderColor: 'var(--border-soft)' }}>
-          <div>
-            <h3 className="text-base font-bold">3. 装备与日常工具箱 (Digital Gear &amp; Lab)</h3>
-            <p className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>展示常用硬件、软件或 AI 工作流清单</p>
-          </div>
-          <ModuleToggle
-            label="装备卡片"
-            checked={config.modules.gear}
-            onChange={(v) => patch((p) => ({ ...p, modules: { ...p.modules, gear: v } }))}
-          />
-        </div>
+      <CollapsibleSection
+        title="3. 装备与日常工具箱 (Digital Gear & Lab)"
+        description="展示常用硬件、软件或 AI 工作流清单"
+        toggleLabel="装备卡片"
+        enabled={config.modules.gear}
+        onToggleEnabled={(v) => patch((p) => ({ ...p, modules: { ...p.modules, gear: v } }))}
+        expanded={expanded.gear}
+        onToggleExpanded={() => toggleSection('gear')}
+      >
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <input
@@ -753,21 +870,18 @@ export function BentoEditorPanel({
             <Plus className="w-3.5 h-3.5" /> 添加一件装备
           </button>
         </div>
-      </section>
+      </CollapsibleSection>
 
       {/* ─── Module 4: Micro Memo ─── */}
-      <section className="bento-card p-6 space-y-4">
-        <div className="flex items-center justify-between gap-4 border-b pb-4" style={{ borderColor: 'var(--border-soft)' }}>
-          <div>
-            <h3 className="text-base font-bold">4. 即时随想便签 (Micro Memo)</h3>
-            <p className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>展示一句最新灵感，支持访客点赞</p>
-          </div>
-          <ModuleToggle
-            label="随想卡片"
-            checked={config.modules.memo}
-            onChange={(v) => patch((p) => ({ ...p, modules: { ...p.modules, memo: v } }))}
-          />
-        </div>
+      <CollapsibleSection
+        title="4. 即时随想便签 (Micro Memo)"
+        description="展示一句最新灵感，支持访客点赞"
+        toggleLabel="随想卡片"
+        enabled={config.modules.memo}
+        onToggleEnabled={(v) => patch((p) => ({ ...p, modules: { ...p.modules, memo: v } }))}
+        expanded={expanded.memo}
+        onToggleExpanded={() => toggleSection('memo')}
+      >
 
         <textarea
           rows={3}
@@ -800,21 +914,18 @@ export function BentoEditorPanel({
             />
           </div>
         </div>
-      </section>
+      </CollapsibleSection>
 
       {/* ─── Module 5: Open Source Pulse ─── */}
-      <section className="bento-card p-6 space-y-4">
-        <div className="flex items-center justify-between gap-4 border-b pb-4" style={{ borderColor: 'var(--border-soft)' }}>
-          <div>
-            <h3 className="text-base font-bold">5. 代码活跃与工程脉冲 (Open Source Pulse)</h3>
-            <p className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>支持填写 GitHub 用户名自动同步热力图，也支持手动覆写三项指标</p>
-          </div>
-          <ModuleToggle
-            label="脉冲卡片"
-            checked={config.modules.pulse}
-            onChange={(v) => patch((p) => ({ ...p, modules: { ...p.modules, pulse: v } }))}
-          />
-        </div>
+      <CollapsibleSection
+        title="5. 代码活跃与工程脉冲 (Open Source Pulse)"
+        description="支持填写 GitHub 用户名自动同步热力图，也支持手动覆写三项指标"
+        toggleLabel="脉冲卡片"
+        enabled={config.modules.pulse}
+        onToggleEnabled={(v) => patch((p) => ({ ...p, modules: { ...p.modules, pulse: v } }))}
+        expanded={expanded.pulse}
+        onToggleExpanded={() => toggleSection('pulse')}
+      >
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <input
@@ -904,7 +1015,7 @@ export function BentoEditorPanel({
             </div>
           ))}
         </div>
-      </section>
+      </CollapsibleSection>
 
       {/* Mobile Inline Fallback Save Footer when no unsaved changes */}
       {!dirty ? (
