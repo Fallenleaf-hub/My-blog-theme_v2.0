@@ -16,7 +16,7 @@ function generateDefaultHeatmap(): number[] {
 
 export const DEFAULT_SITE_CONFIG: SiteConfig = {
   siteName: 'Fallenleaf',
-  browserTitle: '落日小屋',
+  browserTitle: '落叶小屋',
   monogram: 'FL',
   logoUrl: '',
   subtitle: 'Craft',

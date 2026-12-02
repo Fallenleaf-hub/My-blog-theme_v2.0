@@ -16,7 +16,7 @@ export const socialLinkSchema = z.object({
 
 export const siteConfigSchema = z.object({
   siteName: z.string().min(1).max(80),
-  browserTitle: z.string().max(100).default('落日小屋'),
+  browserTitle: z.string().max(100).default('落叶小屋'),
   monogram: z.string().min(1).max(4),
   logoUrl: z.string().max(500).default(''),
   subtitle: z.string().max(40).default(''),

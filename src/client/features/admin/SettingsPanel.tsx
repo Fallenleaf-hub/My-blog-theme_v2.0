@@ -159,7 +159,7 @@ export function SettingsPanel({
               type="text"
               value={config.browserTitle}
               onChange={(e) => setConfig((p) => ({ ...p, browserTitle: e.target.value }))}
-              placeholder="如：落日小屋"
+              placeholder="如：落叶小屋"
               className="apple-input w-full px-3 py-2 text-sm"
             />
           </div>
