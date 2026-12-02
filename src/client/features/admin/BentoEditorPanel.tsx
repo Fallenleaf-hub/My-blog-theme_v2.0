@@ -30,7 +30,7 @@ function ModuleToggle({
   label: string;
 }) {
   return (
-    <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none">
+    <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none shrink-0 whitespace-nowrap">
       <span style={{ color: checked ? 'var(--success)' : 'var(--muted)' }}>
         {checked ? `${label}：显示中` : `${label}：已隐藏`}
       </span>
@@ -38,7 +38,7 @@ function ModuleToggle({
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="w-4 h-4 accent-[var(--accent)] cursor-pointer"
+        className="w-4 h-4 accent-[var(--accent)] cursor-pointer shrink-0"
       />
     </label>
   );
@@ -375,8 +375,8 @@ export function BentoEditorPanel({
 
         {/* Pipeline Nodes */}
         <div className="space-y-2.5">
-          <div className="flex items-center justify-between">
-            <label className="text-xs font-medium" style={{ color: 'var(--muted)' }}>
+          <div className="flex items-center justify-between gap-2">
+            <label className="text-xs font-medium leading-snug" style={{ color: 'var(--muted)' }}>
               模拟终端流程节点（勾选设置当前高亮节点）
             </label>
             <button
@@ -390,9 +390,9 @@ export function BentoEditorPanel({
                   },
                 }))
               }
-              className="apple-btn-secondary px-3 py-1 text-xs inline-flex items-center gap-1 cursor-pointer"
+              className="apple-btn-secondary px-3 py-1 text-xs inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
             >
-              <Plus className="w-3 h-3" /> 添加节点
+              <Plus className="w-3 h-3 shrink-0" /> 添加节点
             </button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -906,38 +906,66 @@ export function BentoEditorPanel({
         </div>
       </section>
 
-      {/* Sticky Save Action Bar */}
+      {/* Mobile Inline Fallback Save Footer when no unsaved changes */}
+      {!dirty ? (
+        <div className="sm:hidden flex items-center justify-between px-4 py-3 rounded-2xl border" style={{ background: 'var(--card-bg)', borderColor: 'var(--card-border)' }}>
+          <span className="text-xs" style={{ color: 'var(--muted)' }}>✓ 所有主页模块已是最新</span>
+          <button
+            type="button"
+            disabled={saving}
+            onClick={handleSave}
+            className="apple-btn-secondary px-3.5 py-1.5 text-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <Save className="w-3.5 h-3.5 shrink-0" />
+            <span>{saving ? '保存中...' : '保存'}</span>
+          </button>
+        </div>
+      ) : null}
+
+      {/* Sticky Save Action Bar: hidden on mobile when clean, compact single-line bar on mobile when dirty, floating pill on sm+ */}
       <div
-        className="fixed bottom-5 left-1/2 -translate-x-1/2 lg:left-[calc(50%+125px)] z-40 px-5 py-3 rounded-full border shadow-2xl backdrop-blur-2xl flex items-center gap-3"
+        className={`${
+          dirty ? 'flex' : 'hidden sm:flex'
+        } fixed bottom-4 left-4 right-4 sm:bottom-5 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 lg:left-[calc(50%+125px)] sm:w-max sm:max-w-[calc(100vw-2rem)] z-40 px-3.5 py-2.5 sm:px-5 sm:py-2.5 rounded-2xl sm:rounded-full border shadow-2xl backdrop-blur-2xl items-center justify-between sm:justify-center gap-2.5 sm:gap-3`}
         style={{
           background: 'var(--surface)',
           borderColor: dirty ? 'var(--accent)' : 'var(--card-border-hover)',
         }}
       >
-        <span className="text-xs font-medium" style={{ color: dirty ? 'var(--accent)' : 'var(--muted)' }}>
-          {dirty ? '● 存在未保存的修改' : '✓ 所有主页模块已是最新状态'}
+        <span
+          className="text-xs font-medium truncate"
+          style={{ color: dirty ? 'var(--accent)' : 'var(--muted)' }}
+        >
+          <span className="sm:hidden">{dirty ? '● 有未保存修改' : '✓ 已最新'}</span>
+          <span className="hidden sm:inline whitespace-nowrap">
+            {dirty ? '● 存在未保存的修改' : '✓ 所有主页模块已是最新状态'}
+          </span>
         </span>
-        {dirty ? (
+        <div className="flex items-center gap-2 shrink-0">
+          {dirty ? (
+            <button
+              type="button"
+              onClick={() => {
+                setConfig(initialConfig);
+                setDirty(false);
+              }}
+              className="apple-btn-secondary px-3 py-1.5 text-xs inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+              <span>重置</span>
+            </button>
+          ) : null}
           <button
             type="button"
-            onClick={() => {
-              setConfig(initialConfig);
-              setDirty(false);
-            }}
-            className="apple-btn-secondary px-3 py-1.5 text-xs inline-flex items-center gap-1 cursor-pointer"
+            disabled={saving}
+            onClick={handleSave}
+            className="apple-btn-primary px-3.5 sm:px-4 py-1.5 text-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
           >
-            <RotateCcw className="w-3.5 h-3.5" /> 重置
+            <Save className="w-3.5 h-3.5 shrink-0" />
+            <span className="sm:hidden">{saving ? '保存中...' : '保存'}</span>
+            <span className="hidden sm:inline">{saving ? '保存中...' : '保存并立即生效'}</span>
           </button>
-        ) : null}
-        <button
-          type="button"
-          disabled={saving}
-          onClick={handleSave}
-          className="apple-btn-primary px-4 py-1.5 text-xs inline-flex items-center gap-1.5 cursor-pointer"
-        >
-          <Save className="w-3.5 h-3.5" />
-          <span>{saving ? '保存中...' : '保存并立即生效'}</span>
-        </button>
+        </div>
       </div>
     </div>
   );

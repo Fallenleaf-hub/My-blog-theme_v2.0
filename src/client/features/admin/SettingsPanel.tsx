@@ -278,7 +278,7 @@ export function SettingsPanel({
                   navItems: [...p.navItems, { id: `nav-${Date.now()}`, label: '新链接', href: '/#writing' }],
                 }))
               }
-              className="apple-btn-secondary px-3 py-1 text-xs inline-flex items-center gap-1 cursor-pointer"
+              className="apple-btn-secondary px-3 py-1 text-xs inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
             >
               <Plus className="w-3 h-3" /> 添加导航项
             </button>
@@ -339,7 +339,7 @@ export function SettingsPanel({
                   ],
                 }))
               }
-              className="apple-btn-secondary px-3 py-1 text-xs inline-flex items-center gap-1 cursor-pointer"
+              className="apple-btn-secondary px-3 py-1 text-xs inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
             >
               <Plus className="w-3 h-3" /> 添加社交链接
             </button>
