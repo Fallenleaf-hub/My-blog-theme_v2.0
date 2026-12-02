@@ -919,7 +919,7 @@ export function BentoEditorPanel({
       {/* ─── Module 5: Open Source Pulse ─── */}
       <CollapsibleSection
         title="5. 代码活跃与工程脉冲 (Open Source Pulse)"
-        description="支持填写 GitHub 用户名自动同步热力图，也支持手动覆写三项指标"
+        description="支持填写 GitHub 用户名自动同步热力图与核心指标，也支持手动覆写"
         toggleLabel="脉冲卡片"
         enabled={config.modules.pulse}
         onToggleEnabled={(v) => patch((p) => ({ ...p, modules: { ...p.modules, pulse: v } }))}
@@ -979,7 +979,7 @@ export function BentoEditorPanel({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {config.pulse.metrics.map((m, idx) => (
             <div key={idx} className="p-3 rounded-xl border space-y-2" style={{ borderColor: 'var(--card-border)' }}>
               <input

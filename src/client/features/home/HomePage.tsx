@@ -168,16 +168,18 @@ export function HomePage() {
       ? githubCache.heatmap
       : pulse.heatmap;
 
-  const displayMetrics = pulse.metrics.map((m, idx) => {
-    if (!pulse.syncGithub || !githubCache) return m;
-    if (idx === 0 && typeof githubCache.commits === 'number') {
-      return { ...m, value: githubCache.commits.toLocaleString() };
-    }
-    if (idx === 2 && typeof githubCache.activeRepos === 'number') {
-      return { ...m, value: String(githubCache.activeRepos) };
-    }
-    return m;
-  });
+  const displayMetrics = pulse.metrics
+    .filter((m) => m.label.trim() !== '构建成功率')
+    .map((m, idx) => {
+      if (!pulse.syncGithub || !githubCache) return m;
+      if (idx === 0 && typeof githubCache.commits === 'number') {
+        return { ...m, value: githubCache.commits.toLocaleString() };
+      }
+      if (idx === 1 && typeof githubCache.activeRepos === 'number') {
+        return { ...m, value: String(githubCache.activeRepos) };
+      }
+      return m;
+    });
 
   const anyBentoEnabled = Object.values(modules).some(Boolean);
   const displayedArticles = filteredArticles.slice(0, visibleCount);
@@ -521,7 +523,16 @@ export function HomePage() {
                   ))}
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 pt-2 border-t" style={{ borderColor: 'var(--border-soft)' }}>
+                <div
+                  className={`grid gap-3 pt-2 border-t ${
+                    displayMetrics.length === 1
+                      ? 'grid-cols-1'
+                      : displayMetrics.length === 2
+                        ? 'grid-cols-2'
+                        : 'grid-cols-3'
+                  }`}
+                  style={{ borderColor: 'var(--border-soft)' }}
+                >
                   {displayMetrics.slice(0, 3).map((metric, idx) => (
                     <div key={`${metric.label}-${idx}`}>
                       <div className="text-lg font-bold font-mono tracking-tight" style={{ color: 'var(--fg)' }}>

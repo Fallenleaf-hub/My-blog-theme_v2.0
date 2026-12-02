@@ -111,7 +111,6 @@ export const DEFAULT_HOME_CONFIG: HomeLayoutConfig = {
     syncGithub: false,
     metrics: [
       { label: '年度提交数', value: '1,842' },
-      { label: '构建成功率', value: '99.8%' },
       { label: '活跃项目', value: '3' },
     ],
     heatmap: generateDefaultHeatmap(),

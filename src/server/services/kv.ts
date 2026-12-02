@@ -87,7 +87,14 @@ export async function getHomeConfig(kv: KVNamespace): Promise<HomeLayoutConfig> 
     },
     gear: { ...DEFAULT_HOME_CONFIG.gear, ...(saved.gear || {}) },
     memo: { ...DEFAULT_HOME_CONFIG.memo, ...(saved.memo || {}) },
-    pulse: { ...DEFAULT_HOME_CONFIG.pulse, ...(saved.pulse || {}) },
+    pulse: (() => {
+      const merged = { ...DEFAULT_HOME_CONFIG.pulse, ...(saved.pulse || {}) };
+      const cleanedMetrics = (merged.metrics || []).filter((m) => m.label.trim() !== '构建成功率');
+      return {
+        ...merged,
+        metrics: cleanedMetrics.length > 0 ? cleanedMetrics : DEFAULT_HOME_CONFIG.pulse.metrics,
+      };
+    })(),
   };
 }
 
