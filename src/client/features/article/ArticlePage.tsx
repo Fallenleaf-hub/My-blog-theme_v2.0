@@ -76,7 +76,7 @@ export function ArticlePage({ slug }: { slug: string }) {
         setViews(res.data.stats.views);
         setLikes(res.data.stats.likes);
         setComments(res.data.comments);
-        document.title = `${res.data.article.title} · ${res.data.siteConfig.siteName}`;
+        document.title = `${res.data.article.title} · ${res.data.siteConfig.browserTitle?.trim() || res.data.siteConfig.siteName}`;
       })
       .catch(() => {
         if (active) setNotFound(true);

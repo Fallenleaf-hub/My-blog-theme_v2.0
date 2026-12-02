@@ -145,11 +145,21 @@ export function SettingsPanel({
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="space-y-1">
-            <label className="text-xs font-medium" style={{ color: 'var(--muted)' }}>站点标题</label>
+            <label className="text-xs font-medium" style={{ color: 'var(--muted)' }}>站点标题（导航栏）</label>
             <input
               type="text"
               value={config.siteName}
               onChange={(e) => setConfig((p) => ({ ...p, siteName: e.target.value }))}
+              className="apple-input w-full px-3 py-2 text-sm"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-xs font-medium" style={{ color: 'var(--muted)' }}>浏览器标签页标题</label>
+            <input
+              type="text"
+              value={config.browserTitle}
+              onChange={(e) => setConfig((p) => ({ ...p, browserTitle: e.target.value }))}
+              placeholder="如：落日小屋"
               className="apple-input w-full px-3 py-2 text-sm"
             />
           </div>

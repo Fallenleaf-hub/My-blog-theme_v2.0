@@ -46,6 +46,9 @@ export function HomePage() {
     if (data) {
       setMemoLikes(data.memoLikes);
       setVisibleCount(data.siteConfig.postsPerPage || 10);
+      document.title =
+        data.siteConfig.browserTitle?.trim() ||
+        `${data.siteConfig.siteName}${data.siteConfig.subtitle ? ` · ${data.siteConfig.subtitle}` : ''}`;
       return;
     }
     let active = true;

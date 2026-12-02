@@ -16,6 +16,7 @@ export interface SocialLink {
 
 export interface SiteConfig {
   siteName: string;
+  browserTitle: string;
   monogram: string;
   logoUrl: string;
   subtitle: string;

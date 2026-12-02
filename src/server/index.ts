@@ -106,10 +106,14 @@ app.get('/', async (c) => {
     home: homeData,
   };
 
+  const homeTitle =
+    siteConfig.browserTitle?.trim() ||
+    `${siteConfig.siteName}${siteConfig.subtitle ? ` · ${siteConfig.subtitle}` : ''}`;
+
   const html = injectPageHtml(
     templateHtml,
     {
-      title: `${siteConfig.siteName}${siteConfig.subtitle ? ` · ${siteConfig.subtitle}` : ''}`,
+      title: homeTitle,
       description: siteConfig.siteDescription,
       keywords: siteConfig.keywords,
       canonicalUrl: `${origin}/`,
@@ -173,13 +177,15 @@ app.get('/article/:slug', async (c) => {
     return c.text('Frontend assets not built yet', 503);
   }
 
+  const tabSiteTitle = siteConfig.browserTitle?.trim() || siteConfig.siteName;
+
   if (!article || (article.status !== 'published' && !isAdmin)) {
     const notFoundHtml = injectPageHtml(
       templateHtml,
       {
-        title: `404 · ${siteConfig.siteName}`,
+        title: `404 · ${tabSiteTitle}`,
         description: '请求的页面不存在',
-        siteName: siteConfig.siteName,
+        siteName: tabSiteTitle,
       },
       { page: 'other' }
     );
@@ -214,7 +220,7 @@ app.get('/article/:slug', async (c) => {
   const html = injectPageHtml(
     templateHtml,
     {
-      title: `${article.title} · ${siteConfig.siteName}`,
+      title: `${article.title} · ${tabSiteTitle}`,
       description: article.summary || article.title,
       keywords: [article.category, ...article.tags].join(', '),
       canonicalUrl,
